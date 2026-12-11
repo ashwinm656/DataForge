@@ -1,0 +1,41 @@
+# DATAFORGE — core ("lite") stack: MongoDB + backend + frontend.
+#   docker compose up --build                 → http://localhost:3000
+# Full stack (Kafka, Spark engine, Postgres warehouse, MLflow, Airflow):
+#   docker compose -f docker-compose.yml -f docker-compose.full.yml up --build
+name: dataforge
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes: [mongo-data:/data/db]
+    ports: ["27017:27017"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      DB_NAME: ${DB_NAME:-dataforge}
+      DATAFORGE_LAKE_URI: /app/data/lake
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-sqlite:////app/data/mlflow.db}
+      MLFLOW_ARTIFACT_ROOT: /app/data/mlartifacts
+    volumes: [backend-data:/app/data]
+    ports: ["8001:8001"]
+    depends_on:
+      mongo: {condition: service_healthy}
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports: ["3000:80"]
+    depends_on: [backend]
+
+volumes:
+  mongo-data:
+  backend-data:

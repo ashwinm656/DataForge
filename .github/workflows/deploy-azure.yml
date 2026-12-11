@@ -1,0 +1,44 @@
+name: Deploy to Azure
+
+# Manual: builds images, pushes to the ACR created by Terraform, rolls the Container Apps.
+on:
+  workflow_dispatch:
+    inputs:
+      environment: {description: "Environment", default: "dev", required: true}
+
+permissions:
+  id-token: write   # OIDC federated login (no stored Azure secret)
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      ACR: ${{ vars.ACR_NAME }}                 # from `terraform output acr_name`
+      RG: ${{ vars.RESOURCE_GROUP }}            # from `terraform output resource_group`
+      TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - run: az acr login --name "$ACR"
+      - name: Build & push
+        run: |
+          for svc in backend frontend airflow; do
+            ARGS=""; [ "$svc" = backend ] && ARGS="--build-arg WITH_AZURE=true"
+            docker build $ARGS -t "$ACR.azurecr.io/dataforge-$svc:$TAG" "$svc"
+            docker push "$ACR.azurecr.io/dataforge-$svc:$TAG"
+          done
+      - name: Roll Container Apps
+        run: |
+          az containerapp update -g "$RG" -n dataforge-backend  --image "$ACR.azurecr.io/dataforge-backend:$TAG"
+          az containerapp update -g "$RG" -n dataforge-frontend --image "$ACR.azurecr.io/dataforge-frontend:$TAG"
+          az containerapp update -g "$RG" -n dataforge-airflow  --image "$ACR.azurecr.io/dataforge-airflow:$TAG"
+      - name: Smoke test
+        run: |
+          URL=$(az containerapp show -g "$RG" -n dataforge-frontend --query properties.configuration.ingress.fqdn -o tsv)
+          for i in $(seq 1 30); do curl -fs "https://$URL/api/health" && exit 0; sleep 10; done; exit 1

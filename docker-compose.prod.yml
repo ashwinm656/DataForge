@@ -1,0 +1,28 @@
+# Production overlay for a single server:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
+# - only Caddy is public (80/443, automatic HTTPS certificate)
+# - MongoDB, backend and frontend are NOT exposed to the internet
+services:
+  mongo:
+    ports: !reset []
+  backend:
+    ports: !reset []
+    restart: always
+  frontend:
+    ports: !reset []
+    restart: always
+  caddy:
+    image: caddy:2-alpine
+    restart: always
+    ports: ["80:80", "443:443"]
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [frontend]
+
+volumes:
+  caddy-data:
+  caddy-config:

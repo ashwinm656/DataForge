@@ -1,0 +1,9 @@
+output "resource_group" { value = azurerm_resource_group.rg.name }
+output "acr_name" { value = azurerm_container_registry.acr.name }
+output "app_url" { value = "https://${azurerm_container_app.frontend.ingress[0].fqdn}" }
+output "lake_uri" { value = "abfss://lake@${azurerm_storage_account.lake.name}.dfs.core.windows.net" }
+output "eventhubs_bootstrap" { value = "${azurerm_eventhub_namespace.ehns.name}.servicebus.windows.net:9093" }
+output "postgres_fqdn" { value = azurerm_postgresql_flexible_server.pg.fqdn }
+output "databricks_url" { value = var.enable_databricks ? "https://${azurerm_databricks_workspace.dbx[0].workspace_url}" : null }
+output "azureml_workspace" { value = var.enable_azureml ? azurerm_machine_learning_workspace.aml[0].name : null }
+output "key_vault" { value = azurerm_key_vault.kv.name }

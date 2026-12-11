@@ -1,0 +1,45 @@
+# Databricks Asset Bundle: runs the same PySpark jobs on Azure Databricks against ADLS Gen2.
+#   databricks bundle deploy -t dev && databricks bundle run dataforge_medallion -t dev
+bundle:
+  name: dataforge
+
+variables:
+  lake_uri:
+    description: abfss://lake@<storage>.dfs.core.windows.net (terraform output lake_uri)
+  eventhubs_bootstrap:
+    description: <namespace>.servicebus.windows.net:9093 (terraform output eventhubs_bootstrap)
+
+resources:
+  jobs:
+    dataforge_bronze_stream:
+      name: dataforge-bronze-stream
+      tasks:
+        - task_key: kafka_to_bronze
+          spark_python_task:
+            python_file: ../../backend/spark_jobs/bronze_stream.py
+            parameters: ["--lake", "${var.lake_uri}", "--bootstrap", "${var.eventhubs_bootstrap}", "--once"]
+          new_cluster: &cluster
+            spark_version: 16.4.x-scala2.13
+            node_type_id: Standard_D4ds_v5
+            num_workers: 1
+            spark_env_vars:
+              PYTHONPATH: /Workspace${workspace.file_path}/backend
+              EVENTHUBS_CONNECTION_STRING: "{{secrets/dataforge/eventhubs-connection}}"
+          libraries:
+            - maven: {coordinates: "org.apache.spark:spark-sql-kafka-0-10_2.13:3.5.1"}
+    dataforge_medallion:
+      name: dataforge-medallion
+      schedule:
+        quartz_cron_expression: "0 15 * * * ?"
+        timezone_id: UTC
+      tasks:
+        - task_key: medallion
+          spark_python_task:
+            python_file: ../../backend/spark_jobs/medallion_job.py
+            parameters: ["--lake", "${var.lake_uri}"]
+          new_cluster: *cluster
+
+targets:
+  dev:
+    default: true
+    mode: development

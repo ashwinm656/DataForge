@@ -1,0 +1,23 @@
+# Azure ML command job: runs the MLflow model comparison inside Azure ML; runs, metrics and
+# registered models land in the workspace (Azure ML is an MLflow tracking server + registry).
+#   az ml job create -f infra/azureml/train-job.yml -g <rg> -w <workspace>
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+display_name: dataforge-model-comparison
+experiment_name: dataforge
+code: ../../backend
+command: >-
+  pip install -r requirements.txt azureml-mlflow &&
+  python -c "import asyncio; from engine import mlops;
+  asyncio.run(mlops.run_experiment('${{inputs.task}}', trigger='azureml'))"
+inputs:
+  task: cancellation
+environment:
+  image: mcr.microsoft.com/azureml/openmpi4.1.0-ubuntu22.04:latest
+compute: azureml:cpu-cluster
+# MONGO_URL: paste the Key Vault secret `mongo-url` (or use an Azure ML workspace connection).
+# Azure ML injects MLFLOW_TRACKING_URI for the job, so runs/models land in the workspace.
+environment_variables:
+  MONGO_URL: "<mongo-url from Key Vault>"
+  DB_NAME: dataforge
+  DATAFORGE_LAKE_URI: abfss://lake@<storage>.dfs.core.windows.net
+  MLFLOW_EXPERIMENT_PREFIX: dataforge

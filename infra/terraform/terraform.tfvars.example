@@ -1,0 +1,8 @@
+prefix                = "dforge"
+location              = "eastus2"
+environment           = "dev"
+clerk_publishable_key = "pk_live_or_test_xxx"
+clerk_secret_key      = "sk_live_or_test_xxx"
+llm_api_key           = ""
+enable_databricks     = true
+enable_azureml        = true

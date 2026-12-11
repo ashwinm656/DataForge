@@ -1,0 +1,182 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: 'Manrope Variable', sans-serif;
+    --font-sans: 'Plus Jakarta Sans Variable', sans-serif;
+    --font-mono: 'JetBrains Mono Variable', monospace;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+    --animate-forge-pulse: forge-pulse 1.8s ease-in-out infinite;
+    --animate-forge-rise: forge-rise 0.32s ease-out both;
+    --animate-forge-scan: forge-scan 3.2s linear infinite;
+}
+
+@keyframes forge-pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+    50% { opacity: 0.75; box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
+}
+@keyframes forge-rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes forge-scan {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(400%); }
+}
+
+:root {
+    --background: #EEF2F7;
+    --foreground: #0F172A;
+    --card: #FFFFFF;
+    --card-foreground: #0F172A;
+    --popover: #FFFFFF;
+    --popover-foreground: #0F172A;
+    --primary: #4F46E5;
+    --primary-foreground: #FFFFFF;
+    --secondary: #F1F5F9;
+    --secondary-foreground: #1E293B;
+    --muted: #F1F5F9;
+    --muted-foreground: #64748B;
+    --accent: #EEF2FF;
+    --accent-foreground: #312E81;
+    --destructive: #DC2626;
+    --border: #E2E8F0;
+    --input: #CBD5E1;
+    --ring: #6366F1;
+    --chart-1: #4F46E5;
+    --chart-2: #0EA5E9;
+    --chart-3: #10B981;
+    --chart-4: #F59E0B;
+    --chart-5: #EC4899;
+    --radius: 0.625rem;
+    --sidebar: #FFFFFF;
+    --sidebar-foreground: #0F172A;
+    --sidebar-primary: #4F46E5;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #EEF2FF;
+    --sidebar-accent-foreground: #312E81;
+    --sidebar-border: #E2E8F0;
+    --sidebar-ring: #6366F1;
+
+    --grad-page: radial-gradient(1200px 600px at 100% -10%, rgba(99, 102, 241, 0.10), transparent 60%),
+                 radial-gradient(900px 500px at -10% 110%, rgba(14, 165, 233, 0.08), transparent 60%),
+                 linear-gradient(135deg, #F8FAFC 0%, #EEF2F7 55%, #E6EBF3 100%);
+    --grad-primary: linear-gradient(135deg, #4338CA 0%, #4F46E5 50%, #6366F1 100%);
+    --grad-primary-hover: linear-gradient(135deg, #3730A3 0%, #4338CA 50%, #4F46E5 100%);
+    --grad-sidebar: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 60%, #EEF2F7 100%);
+    --shadow-card: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.05);
+    --shadow-card-hover: 0 8px 20px -6px rgba(15, 23, 42, 0.10), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply text-foreground;
+    background: var(--grad-page);
+    background-attachment: fixed;
+    min-height: 100svh;
+  }
+  html {
+    @apply font-sans;
+    letter-spacing: -0.006em;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.025em;
+  }
+}
+
+/* Primary buttons carry the indigo brand gradient everywhere. */
+[data-slot="button"].bg-primary {
+  background-image: var(--grad-primary);
+  box-shadow: 0 1px 2px rgba(67, 56, 202, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: box-shadow 150ms ease-out, transform 150ms ease-out;
+}
+[data-slot="button"].bg-primary:hover:not(:disabled) {
+  background-image: var(--grad-primary-hover);
+  box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.45);
+}
+[data-slot="button"].bg-primary:active:not(:disabled) { transform: translateY(1px); }
+
+/* Outline + secondary buttons: crisp white chips with a visible border on tinted surfaces */
+[data-slot="button"].bg-background {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  color: #334155;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: border-color 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out;
+}
+[data-slot="button"].bg-background:hover:not(:disabled) { border-color: #A5B4FC; color: #4338CA; box-shadow: 0 4px 10px -4px rgba(79, 70, 229, 0.25); }
+[data-slot="button"].bg-secondary {
+  background: linear-gradient(180deg, #FFFFFF 0%, #EEF2FF 100%);
+  border: 1px solid #C7D2FE;
+  color: #3730A3;
+  font-weight: 600;
+}
+[data-slot="button"].bg-secondary:hover:not(:disabled) { background: linear-gradient(180deg, #EEF2FF 0%, #E0E7FF 100%); }
+
+/* Form controls on light surfaces */
+input[type="range"] { accent-color: #4F46E5; }
+
+.df-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out;
+}
+.df-grad-text {
+  background: linear-gradient(90deg, #4338CA, #6366F1 45%, #0EA5E9);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

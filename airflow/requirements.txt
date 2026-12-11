@@ -1,0 +1,2 @@
+# Installed on top of the official apache/airflow image (see Dockerfile).
+requests>=2.31

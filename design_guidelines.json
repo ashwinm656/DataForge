@@ -1,0 +1,293 @@
+{
+  "theme_strategy": {
+    "concept": "Medium-Light Enterprise Precision (Warm Slate & Indigo Aura)",
+    "description": "Sophisticated medium-light SaaS theme avoiding stark pure-white glare and murky dark-mode gloom. Utilizes a soft tinted slate-gray canvas (#F1F5F9 to #F8FAFC), crisp elevated white/soft-tinted panel surfaces with subtle 1px border definition, refined indigo/violet-blue gradients for active states and primary CTAs, and soft tonal badge pills for high data density.",
+    "polarity": "medium-light",
+    "tone": "Enterprise Intelligence, Precision, Calm Authority"
+  },
+  "colors": {
+    "surfaces": [
+      {
+        "name": "page",
+        "kind": "solid",
+        "bg": "#F1F5F9",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#475569",
+        "roles": {
+          "link": "#4338CA",
+          "error": "#B91C1C",
+          "success": "#15803D",
+          "warning": "#B45309",
+          "info": "#0369A1"
+        }
+      },
+      {
+        "name": "page_gradient",
+        "kind": "gradient",
+        "contrast_against": "#F1F5F9",
+        "guarantee": "background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 50%, #E2E8F0 100%)",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#475569"
+      },
+      {
+        "name": "sidebar",
+        "kind": "gradient",
+        "contrast_against": "#F8FAFC",
+        "guarantee": "background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 60%, #EEF2F6 100%); border-right: 1px solid #CBD5E1",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#64748B",
+        "roles": {
+          "nav_active_bg": "linear-gradient(135deg, #4F46E5 0%, #6366F1 100%)",
+          "nav_active_text": "#FFFFFF",
+          "nav_hover_bg": "#EDF2F7",
+          "nav_hover_text": "#0F172A",
+          "group_label": "#64748B"
+        }
+      },
+      {
+        "name": "top_status_bar",
+        "kind": "glass",
+        "contrast_against": "#FFFFFF",
+        "guarantee": "background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid #E2E8F0",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#64748B"
+      },
+      {
+        "name": "panel",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#64748B",
+        "roles": {
+          "border": "#E2E8F0",
+          "border_hover": "#CBD5E1"
+        }
+      },
+      {
+        "name": "surface_2",
+        "kind": "solid",
+        "bg": "#F8FAFC",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#64748B",
+        "roles": {
+          "border": "#E2E8F0"
+        }
+      },
+      {
+        "name": "badge_success",
+        "kind": "solid",
+        "bg": "#DCFCE7",
+        "on_bg": "#15803D",
+        "on_bg_muted": "#166534"
+      },
+      {
+        "name": "badge_danger",
+        "kind": "solid",
+        "bg": "#FEE2E2",
+        "on_bg": "#B91C1C",
+        "on_bg_muted": "#991B1B"
+      },
+      {
+        "name": "badge_warning",
+        "kind": "solid",
+        "bg": "#FEF3C7",
+        "on_bg": "#B45309",
+        "on_bg_muted": "#92400E"
+      },
+      {
+        "name": "badge_info",
+        "kind": "solid",
+        "bg": "#E0F2FE",
+        "on_bg": "#0369A1",
+        "on_bg_muted": "#075985"
+      },
+      {
+        "name": "badge_neutral",
+        "kind": "solid",
+        "bg": "#F1F5F9",
+        "on_bg": "#334155",
+        "on_bg_muted": "#64748B"
+      },
+      {
+        "name": "badge_purple",
+        "kind": "solid",
+        "bg": "#F3E8FF",
+        "on_bg": "#6B21A8",
+        "on_bg_muted": "#581C87"
+      }
+    ],
+    "accent": "#4F46E5",
+    "on_accent": "#FFFFFF",
+    "primary_gradient": "linear-gradient(135deg, #4338CA 0%, #4F46E5 50%, #6366F1 100%)",
+    "primary_gradient_hover": "linear-gradient(135deg, #3730A3 0%, #4338CA 50%, #4F46E5 100%)",
+    "kpi_accent_gradients": {
+      "indigo": "linear-gradient(135deg, #4F46E5 0%, #818CF8 100%)",
+      "emerald": "linear-gradient(135deg, #059669 0%, #34D399 100%)",
+      "amber": "linear-gradient(135deg, #D97706 0%, #FBBF24 100%)",
+      "rose": "linear-gradient(135deg, #E11D48 0%, #FB7185 100%)",
+      "cyan": "linear-gradient(135deg, #0891B2 0%, #38BDF8 100%)",
+      "purple": "linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%)"
+    },
+    "tokens": {
+      "background": "#F1F5F9",
+      "foreground": "#0F172A",
+      "card": "#FFFFFF",
+      "card_foreground": "#0F172A",
+      "popover": "#FFFFFF",
+      "popover_foreground": "#0F172A",
+      "primary": "#4F46E5",
+      "primary_foreground": "#FFFFFF",
+      "secondary": "#F1F5F9",
+      "secondary_foreground": "#1E293B",
+      "muted": "#F8FAFC",
+      "muted_foreground": "#64748B",
+      "accent": "#EEF2FF",
+      "accent_foreground": "#312E81",
+      "destructive": "#DC2626",
+      "destructive_foreground": "#FFFFFF",
+      "border": "#E2E8F0",
+      "input": "#E2E8F0",
+      "ring": "#6366F1"
+    }
+  },
+  "chart_palette": {
+    "series": [
+      "#4F46E5",
+      "#0EA5E9",
+      "#10B981",
+      "#F59E0B",
+      "#EC4899",
+      "#8B5CF6",
+      "#14B8A6",
+      "#F43F5E"
+    ],
+    "area_gradients": [
+      {
+        "id": "colorIndigo",
+        "start": "rgba(79, 70, 229, 0.35)",
+        "end": "rgba(79, 70, 229, 0.02)"
+      },
+      {
+        "id": "colorSky",
+        "start": "rgba(14, 165, 233, 0.35)",
+        "end": "rgba(14, 165, 233, 0.02)"
+      },
+      {
+        "id": "colorEmerald",
+        "start": "rgba(16, 185, 129, 0.35)",
+        "end": "rgba(16, 185, 129, 0.02)"
+      },
+      {
+        "id": "colorAmber",
+        "start": "rgba(245, 158, 11, 0.35)",
+        "end": "rgba(245, 158, 11, 0.02)"
+      }
+    ],
+    "grid_stroke": "#E2E8F0",
+    "tooltip_bg": "#FFFFFF",
+    "tooltip_border": "#CBD5E1",
+    "tooltip_text": "#0F172A"
+  },
+  "graph_node_palette": {
+    "source_system": "#4F46E5",
+    "pipeline": "#0EA5E9",
+    "medallion_bronze": "#B45309",
+    "medallion_silver": "#64748B",
+    "medallion_gold": "#D97706",
+    "twin_entity": "#7C3AED",
+    "ml_model": "#EC4899",
+    "anomaly_node": "#DC2626",
+    "agent_node": "#059669",
+    "canvas_bg": "#F8FAFC",
+    "edge_color": "#CBD5E1",
+    "edge_highlight": "#6366F1"
+  },
+  "typography": {
+    "font_family_heading": "'Manrope Variable', sans-serif",
+    "font_family_body": "'Plus Jakarta Sans Variable', sans-serif",
+    "font_family_mono": "'JetBrains Mono Variable', monospace",
+    "font_imports": [
+      "@import \"@fontsource-variable/manrope\";",
+      "@import \"@fontsource-variable/plus-jakarta-sans\";",
+      "@import \"@fontsource-variable/jetbrains-mono\";"
+    ],
+    "scale_px": {
+      "display": 48,
+      "h1": 36,
+      "h2": 28,
+      "h3": 20,
+      "h4": 16,
+      "body": 15,
+      "caption": 13
+    },
+    "letter_spacing": {
+      "headings": "-0.025em",
+      "body": "-0.011em",
+      "mono": "0em",
+      "labels": "0.05em"
+    }
+  },
+  "entry_surfaces": {
+    "/": "medium-light dashboard shell — subtle tinted slate canvas with radiant card grids, gradient KPI headers, and glass top status bar",
+    "/login": "branded split login — indigo-slate aura positioning panel left, crisp medium-light credentials card right"
+  },
+  "ui_elevations_and_borders": {
+    "card": {
+      "bg": "#FFFFFF",
+      "border": "1px solid #E2E8F0",
+      "border_radius": "0.75rem",
+      "box_shadow": "0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.05)",
+      "hover_shadow": "0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05)"
+    },
+    "kpi_card": {
+      "bg": "#FFFFFF",
+      "border": "1px solid #E2E8F0",
+      "border_top_accent": "3px solid transparent",
+      "box_shadow": "0 1px 3px 0 rgba(15, 23, 42, 0.04)"
+    },
+    "table": {
+      "header_bg": "#F8FAFC",
+      "header_text": "#475569",
+      "row_hover_bg": "#F1F5F9",
+      "row_border": "#F1F5F9"
+    }
+  },
+  "button_styles": {
+    "primary": "bg-gradient-to-r from-indigo-600 via-indigo-500 to-indigo-600 hover:from-indigo-700 hover:to-indigo-700 text-white shadow-sm hover:shadow transition-all duration-150 font-medium rounded-lg",
+    "secondary": "bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-medium rounded-lg",
+    "outline": "bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 hover:border-slate-400 font-medium rounded-lg shadow-2xs",
+    "ghost": "hover:bg-slate-100 text-slate-600 hover:text-slate-900 rounded-lg",
+    "destructive": "bg-red-600 hover:bg-red-700 text-white rounded-lg shadow-sm font-medium"
+  },
+  "component_path": {
+    "css_entry": "/app/frontend/src/index.css",
+    "sidebar": "/app/frontend/src/components/Sidebar.tsx",
+    "header": "/app/frontend/src/components/Header.tsx",
+    "status_bar": "/app/frontend/src/components/StatusBar.tsx",
+    "kpi_card": "/app/frontend/src/components/KpiCard.tsx",
+    "ui_components": "/app/frontend/src/components/ui/"
+  },
+  "motion": {
+    "transition_defaults": "transition-colors duration-150 ease-out, box-shadow 150ms ease-out",
+    "sidebar_active_pill": "transition-all duration-200 ease-in-out",
+    "chart_animation_duration": 600
+  },
+  "accessibility": {
+    "minimum_contrast_ratio": "4.5:1 for body and labels, 3:1 for large display headers",
+    "focus_ring": "focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:outline-hidden",
+    "color_blindness_safe": "Status indicators combine color badge with icon and explicit text label"
+  },
+  "instructions_to_main_agent": [
+    "REPLACE existing near-black theme in index.css with the medium-light tokens (:root tokens should have background #F1F5F9, card #FFFFFF, foreground #0F172A).",
+    "Ensure dark class is NOT applied by default in index.html to render the requested medium-light palette.",
+    "Update sidebar background from dark void to the sleek gradient background (from #FFFFFF to #F8FAFC) with #CBD5E1 right border and indigo gradient active pill.",
+    "Update Recharts CartesianGrid strokes to #E2E8F0, tooltips to clean white panel with #CBD5E1 border, and use gradient area fills for AreaCharts.",
+    "Retain all existing functionality, layouts, routes, and data-testid attributes intact."
+  ],
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "Keep typography crisp with Manrope for headings and Plus Jakarta Sans for body text.",
+    "Maintain high visual depth using layered borders (#E2E8F0), soft ambient shadows, and gentle linear gradients.",
+    "Ensure all data tables have clean alternating or soft hover row states (#F1F5F9) and clear table headers (#F8FAFC).",
+    "Always pair data status chips with soft background and high-contrast text (e.g. green: #DCFCE7 bg, #15803D text)."
+  ]
+}
