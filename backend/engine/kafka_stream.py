@@ -15,6 +15,13 @@ Azure Event Hubs: KAFKA_BOOTSTRAP_SERVERS=<ns>.servicebus.windows.net:9093,
 KAFKA_SECURITY_PROTOCOL=SASL_SSL, KAFKA_SASL_MECHANISM=PLAIN,
 KAFKA_SASL_USERNAME=$ConnectionString, KAFKA_SASL_PASSWORD=<connection string>,
 KAFKA_IDEMPOTENCE=false, KAFKA_COMPRESSION=none.
+
+Aiven for Apache Kafka (free tier: max 5 topics x 2 partitions, client-certificate auth):
+KAFKA_TOPIC_LAYOUT=grouped (4 topics: master, orders, fulfilment, ops),
+KAFKA_TOPIC_PARTITIONS=2, KAFKA_SECURITY_PROTOCOL=SSL and the three PEM files from the
+Aiven console as text: KAFKA_SSL_CA (ca.pem), KAFKA_SSL_CERT (service.cert),
+KAFKA_SSL_KEY (service.key) — or file paths in KAFKA_SSL_CAFILE/_CERTFILE/_KEYFILE.
+Every record carries its entity `topic`, so grouped topics decode exactly like per-entity ones.
 """
 
 from __future__ import annotations
@@ -34,6 +41,25 @@ logger = logging.getLogger(__name__)
 
 TOPICS = ("customers", "suppliers", "products", "orders", "shipments", "payments", "incidents", "telemetry")
 
+# KAFKA_TOPIC_LAYOUT=grouped → fewer Kafka topics for small managed clusters (Aiven free tier).
+TOPIC_GROUPS = {
+    "customers": "master", "suppliers": "master", "products": "master",
+    "orders": "orders",
+    "shipments": "fulfilment", "payments": "fulfilment",
+    "incidents": "ops", "telemetry": "ops",
+}
+
+
+def _grouped() -> bool:
+    return os.environ.get("KAFKA_TOPIC_LAYOUT", "per-entity").strip().lower() == "grouped"
+
+
+def kafka_topic_for(entity_topic: str) -> str:
+    """Entity topic (e.g. 'payments') → Kafka topic name for the active layout."""
+    name = TOPIC_GROUPS.get(entity_topic, "ops") if _grouped() else entity_topic
+    return f"{get_settings().kafka_topic_prefix}{name}"
+
+
 _producer: Any = None
 _consumer: Any = None
 _lock = asyncio.Lock()
@@ -48,7 +74,6 @@ def _default(v: Any) -> Any:
 
 def encode_event(ev: dict) -> tuple[str, bytes, bytes]:
     """→ (kafka topic, key, value). Pure function (unit-tested)."""
-    s = get_settings()
     topic = ev["topic"]
     record = {
         "event_id": ev["id"], "topic": topic, "type": ev["type"],
@@ -57,7 +82,7 @@ def encode_event(ev: dict) -> tuple[str, bytes, bytes]:
         "produced_at": datetime.now(timezone.utc),
     }
     key = str(ev.get("entity_id") or ev["id"]).encode()
-    return f"{s.kafka_topic_prefix}{topic}", key, json.dumps(record, default=_default).encode()
+    return kafka_topic_for(topic), key, json.dumps(record, default=_default).encode()
 
 
 _DT_FIELDS = {"order_date", "ship_date", "paid_at", "signup_date", "detected_at", "resolved_at", "delivered_at"}
@@ -96,11 +121,48 @@ def decode_record(value: bytes) -> dict:
 
 
 # ------------------------------------------------------------------ clients
+def _pem_env(name: str) -> str:
+    """PEM text from an env var (real newlines or literal \\n both work)."""
+    return os.environ.get(name, "").strip().replace("\\n", "\n")
+
+
+def _pem_file(text_var: str, path_var: str, filename: str) -> str:
+    """Path to a PEM file: KAFKA_SSL_*FILE path, or the KAFKA_SSL_* text written to a private temp file."""
+    path = os.environ.get(path_var, "").strip()
+    if path:
+        return path
+    text = _pem_env(text_var)
+    if not text:
+        return ""
+    import tempfile
+
+    target = os.path.join(tempfile.gettempdir(), f"dataforge-kafka-{filename}")
+    fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as fh:
+        fh.write(text + "\n")
+    return target
+
+
+def _ssl_context() -> ssl.SSLContext:
+    ca_text, ca_file = _pem_env("KAFKA_SSL_CA"), os.environ.get("KAFKA_SSL_CAFILE", "").strip()
+    if ca_text:
+        ctx = ssl.create_default_context(cadata=ca_text)
+    elif ca_file:
+        ctx = ssl.create_default_context(cafile=ca_file)
+    else:
+        ctx = ssl.create_default_context()  # public CA (Azure Event Hubs, Confluent Cloud…)
+    cert = _pem_file("KAFKA_SSL_CERT", "KAFKA_SSL_CERTFILE", "service.cert")
+    key = _pem_file("KAFKA_SSL_KEY", "KAFKA_SSL_KEYFILE", "service.key")
+    if cert and key:  # mutual TLS (Aiven client-certificate auth)
+        ctx.load_cert_chain(certfile=cert, keyfile=key)
+    return ctx
+
+
 def _client_kwargs() -> dict:
     s = get_settings()
     kw: dict[str, Any] = {"bootstrap_servers": s.kafka_bootstrap, "security_protocol": s.kafka_security_protocol}
     if s.kafka_security_protocol in ("SASL_SSL", "SSL"):
-        kw["ssl_context"] = ssl.create_default_context()
+        kw["ssl_context"] = _ssl_context()
     if s.kafka_sasl_mechanism:
         kw.update(sasl_mechanism=s.kafka_sasl_mechanism, sasl_plain_username=s.kafka_sasl_username,
                   sasl_plain_password=s.kafka_sasl_password)
@@ -108,8 +170,7 @@ def _client_kwargs() -> dict:
 
 
 def _topic_names() -> list[str]:
-    p = get_settings().kafka_topic_prefix
-    return [f"{p}{t}" for t in TOPICS]
+    return sorted({kafka_topic_for(t) for t in TOPICS})
 
 
 async def _get_producer():

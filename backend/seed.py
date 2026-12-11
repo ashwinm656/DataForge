@@ -35,6 +35,10 @@ async def main() -> None:
     await stream.ensure_capped()
     await ops.ensure_agents()
     cfg = await factory.get_config()
+    if "--orders" in sys.argv:  # e.g. --orders 5000 (smaller seed for free MongoDB Atlas)
+        n = int(sys.argv[sys.argv.index("--orders") + 1])
+        await db.factory_configs.update_one({"_id": "active"}, {"$set": {"num_orders": n}})
+        cfg = await factory.get_config()
     log.info("factory config: %s", cfg)
 
     if await db.factory_runs.count_documents({"kind": "historical", "status": "completed"}) == 0:

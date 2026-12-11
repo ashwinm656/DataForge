@@ -135,3 +135,23 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# --- single-service deploy (Render): serve the built React app from FastAPI -----------
+# The Render Dockerfile copies the Vite build into backend/static. Locally (no folder)
+# this block is skipped and nginx / Vite serve the frontend as before.
+_FRONTEND_DIST = Path(os.environ.get("FRONTEND_DIST", str(Path(__file__).parent / "static")))
+if (_FRONTEND_DIST / "index.html").is_file():
+    from fastapi import HTTPException
+    from fastapi.responses import FileResponse
+
+    _DIST_ROOT = _FRONTEND_DIST.resolve()
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def serve_frontend(full_path: str):
+        if full_path.startswith("api/") or full_path == "api":
+            raise HTTPException(status_code=404, detail="Not Found")
+        target = (_DIST_ROOT / full_path).resolve()
+        if full_path and target.is_file() and _DIST_ROOT in target.parents:
+            return FileResponse(target)
+        return FileResponse(_DIST_ROOT / "index.html")  # SPA routes (/overview, /governance…)
