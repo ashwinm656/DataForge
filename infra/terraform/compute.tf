@@ -93,6 +93,7 @@ resource "azurerm_container_app_environment" "env" {
 
 locals {
   kv_ref = { for k, s in azurerm_key_vault_secret.app : k => s.versionless_id }
+
   backend_env = {
     DB_NAME                     = "dataforge"
     DATAFORGE_STREAM_BACKEND    = "kafka"
@@ -108,20 +109,22 @@ locals {
     DATAFORGE_LAKE_URI          = "abfss://lake@${azurerm_storage_account.lake.name}.dfs.core.windows.net"
     AZURE_STORAGE_ACCOUNT_NAME  = azurerm_storage_account.lake.name
     AZURE_CLIENT_ID             = azurerm_user_assigned_identity.apps.client_id
+    CLERK_PUBLISHABLE_KEY       = var.clerk_publishable_key
+
     MLFLOW_TRACKING_URI = var.enable_azureml ? join("", [
       "azureml://${azurerm_resource_group.rg.location}.api.azureml.ms/mlflow/v1.0/subscriptions/",
       data.azurerm_client_config.current.subscription_id, "/resourceGroups/", azurerm_resource_group.rg.name,
       "/providers/Microsoft.MachineLearningServices/workspaces/", azurerm_machine_learning_workspace.aml[0].name
     ]) : "sqlite:////app/data/mlflow.db"
-    CLERK_PUBLISHABLE_KEY       = var.clerk_publishable_key
   }
+
   backend_secret_env = {
-    MONGO_URL                = "mongo-url"
-    DATAFORGE_WAREHOUSE_URL  = "warehouse-url"
-    KAFKA_SASL_PASSWORD      = "eventhubs-connection"
-    DATAFORGE_SERVICE_TOKEN  = "service-token"
-    CLERK_SECRET_KEY         = "clerk-secret-key"
-    LLM_API_KEY              = "llm-api-key"
+    MONGO_URL               = "mongo-url"
+    DATAFORGE_WAREHOUSE_URL = "warehouse-url"
+    KAFKA_SASL_PASSWORD     = "eventhubs-connection"
+    DATAFORGE_SERVICE_TOKEN = "service-token"
+    CLERK_SECRET_KEY        = "clerk-secret-key"
+    LLM_API_KEY             = "llm-api-key"
   }
 }
 
